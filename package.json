@@ -4,6 +4,8 @@
   "scripts": {
     "test:questions": "node --test scripts/test_question_rendering.mjs",
     "test:interactive": "node --test scripts/test_q7_q10.mjs",
-    "test:exploration": "node --test scripts/test_exploration.mjs"
+    "test:exploration": "node --test scripts/test_exploration.mjs",
+    "test:map-filters": "node --test scripts/test_map_distance_garage.mjs",
+    "test": "npm run test:questions && npm run test:interactive && npm run test:exploration && npm run test:map-filters"
   }
 }

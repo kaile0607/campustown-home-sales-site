@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f5f7f8">
   <title>College Town Homes | Housing Market Dashboard</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -23,7 +24,11 @@
         <label>Bedrooms<select id="explore-bedrooms"><option value="all">Any bedrooms</option></select></label>
         <label>Minimum price<input id="explore-min-price" type="number" min="10000" max="5000000" step="any" value="10000"></label>
         <label>Maximum price<input id="explore-max-price" type="number" min="10000" max="5000000" step="any" value="5000000"></label>
-      </div><p id="explore-message" class="exploration-message" aria-live="polite">Loading housing data…</p>
+        <label>Garage (1 = Yes, 0 = No)<select id="explore-garage"><option value="any">Any garage status</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unknown / missing</option></select></label>
+      </div>
+      <p id="garage-data-note" class="filter-data-note">Loading garage value counts…</p>
+      <div class="distance-filter"><div class="distance-label-row"><span class="distance-title">Distance to campus (miles)</span><span class="distance-help">Inactive by default; when active, both endpoints are included and sales without a reported distance are excluded.</span></div><div class="dual-range" id="distance-slider" aria-label="Distance to campus range slider"><div class="range-track"></div><div class="range-selection" id="distance-selection"></div><input id="distance-range-min" type="range" step="any" aria-label="Minimum distance to campus in miles"><input id="distance-range-max" type="range" step="any" aria-label="Maximum distance to campus in miles"></div><div class="distance-numbers"><label>Minimum miles<input id="distance-number-min" type="number" step="any"></label><label>Maximum miles<input id="distance-number-max" type="number" step="any"></label></div></div>
+      <div class="map-heading"><div><h3>Choose a city on the map</h3><p>Markers use each city’s median available coordinates across recorded sales. Popup price statistics use the valid-price range.</p></div><span id="map-status" class="map-status">Loading map…</span></div><div id="city-map" class="city-map" role="application" aria-label="Interactive map of city locations"></div><p id="explore-message" class="exploration-message" aria-live="polite">Loading housing data…</p>
     </section>
     <section class="stats" aria-label="Filtered market statistics"><article class="card stat"><div class="stat-top"><span class="label">Matching sales</span></div><div class="value" id="sales-total">—</div><div class="stat-foot" id="sales-caption">Valid-price transactions matching every active filter</div></article><article class="card stat"><div class="stat-top"><span class="label">Median sale price</span></div><div class="value" id="median-price">—</div><div class="stat-foot" id="price-caption">Valid-price sales in current selection</div></article><article class="card stat"><div class="stat-top"><span class="label">Median days on market</span></div><div class="value" id="median-dom">—</div><div class="stat-foot" id="dom-caption">Uses sales with both dates</div></article><article class="card stat"><div class="stat-top"><span class="label">Median distance to campus</span></div><div class="value" id="median-distance">—</div><div class="stat-foot" id="distance-caption">Uses sales with a reported distance</div></article><article class="card stat"><div class="stat-top"><span class="label">Cities represented</span></div><div class="value" id="city-total">—</div><div class="stat-foot">In-scope cities in current selection</div></article></section>
     <section class="card dashboard"><div class="chart-heading"><div><h2>Median sale price by city</h2><p id="chart-subtitle">City and state medians for the filtered selection</p></div><span class="tag">USD · Median</span></div><div class="chart-wrap"><span class="axis-title">Sale price</span><div id="chart" class="status" role="img" aria-label="Bar chart of filtered median sale prices">Loading housing data…</div></div><div class="note"><span class="note-icon">i</span><div><strong>About the statistics.</strong> The exploration uses sales priced $10,000–$5,000,000 inclusive. All active filters apply together. Median days on market excludes sales without both listing and contract dates; median campus distance excludes missing distances. Each statistic shows the number of observations used.</div></div></section>
@@ -33,6 +38,7 @@
     <div id="q7-q10" class="question-grid"><p class="status">Loading interactive question data…</p></div>
     <footer class="footer"><span>Source: College-town home sales dataset, version 1.0 (2026). Collected March 2026.</span><a href="docs/data_description_sheet.md">About this dataset ↗</a></footer>
   </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script type="module" src="assets/js/app.js"></script>
   <script type="module" src="assets/js/questions.js"></script>
   <script type="module" src="assets/js/interactive-questions.js"></script>
