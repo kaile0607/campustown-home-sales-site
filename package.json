@@ -2,6 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:questions": "node --test scripts/test_question_rendering.mjs"
+    "test:questions": "node --test scripts/test_question_rendering.mjs",
+    "test:interactive": "node --test scripts/test_q7_q10.mjs"
   }
 }
