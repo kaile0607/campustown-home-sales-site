@@ -62,3 +62,92 @@ Requirements:\
 Implement the changes and test the website. Summarize what you changed. Do not merge directly into main; I want to review the changes first."
 - **Agent produced:** Replaced the placeholder with a responsive dashboard. It loads the canonical CSV in the browser, computes sales counts and city and overall medians, and renders a city filter and median-price bar chart. It explains the $10,000 price cutoff.
 - **Checked or changed:** Read both required project documents and confirmed the CSV header. Independently calculated 35,442 total sales, 35,402 sales at or above $10,000, 18 cities, and an overall median of $410,000; the page JavaScript parses successfully. The dataset description uses a $1,000 floor for its published medians, while this page follows the assignment’s $10,000 threshold. No dataset file was edited. The dashboard has not yet been checked in a browser.
+
+## 2026-12-03: Add map, distance, and garage exploration filters
+
+- **Asked:** "Pull the latest main branch first. Read AGENTS.md, docs/data_description_sheet.md, and docs/PROJECT_REQUIREMENTS.md.
+
+Q1 through Q10 and the global exploration filters have been implemented and merged.
+
+For this round, implement three additional required features: the interactive map filter, synchronized range slider and number inputs, and home feature filter.
+
+Reuse the existing centralized exploration filter state and filtering functions.
+
+## Feature 1: Interactive map filter
+
+- Add an interactive map of the United States to the exploration section.
+- Display all 18 city locations using the median valid latitude and longitude of each city's sales.
+- Group cities using city and state together.
+- Use Leaflet or another suitable free, open-source mapping library compatible with GitHub Pages.
+- Do not require paid services, API keys, or a backend.
+- Include appropriate map attribution.
+- Clicking a city marker must select that city in the existing exploration filter and automatically update the related summary statistics and charts.
+- Keep the map selection and city dropdown synchronized in both directions.
+- If an existing campus selection conflicts with the city selected on the map, update the campus selection appropriately and make the resulting filter state clear.
+- Clearly highlight the selected city.
+- Include informative marker popups with city names and relevant housing statistics. Clearly state the scope of any displayed statistics.
+- Preserve the ability to select another city even when filters are active.
+- Ensure Reset filters clears the map selection.
+- Handle missing coordinates gracefully.
+- Make the map responsive and suitable for the future dark mode implementation.
+
+## Feature 2: Distance range slider with synchronized number inputs
+
+- Add a distance-to-campus range filter using miles_to_campus.
+- Include a draggable dual-handle range slider for the minimum and maximum distance.
+- Include separate numeric minimum and maximum input fields.
+- Keep the slider and numeric inputs synchronized in both directions.
+- Allow visitors to enter precise decimal values.
+- Derive sensible slider bounds from the dataset and inspect any unusual distance values before choosing the bounds.
+- Do not silently exclude valid distance observations through arbitrary slider limits.
+- Include both endpoints of the selected range.
+- Apply the distance filter together with all existing exploration filters using AND logic.
+- Missing distance values must not be interpreted as zero.
+- When the distance filter is inactive, retain otherwise qualifying rows with missing distances. When an explicit distance range is active, exclude rows without usable distances.
+- Handle invalid ranges gracefully.
+- Update the exploration statistics and charts automatically.
+- Ensure Reset filters restores the default inactive distance filter.
+- Clearly label the units in miles.
+- Use noUiSlider or another suitable free, open-source library if useful.
+
+## Feature 3: Home feature filter
+
+- Inspect the dataset description and actual values for the garage field.
+- Implement a garage filter with four options: Any, Yes, No, and Unknown.
+- Correctly distinguish explicit Yes values, explicit No values, and missing or unknown values according to the dataset's encoding.
+- Do not treat blank values as No.
+- Apply the garage filter together with all existing exploration filters using AND logic.
+- Automatically update the exploration statistics and charts when the garage filter changes.
+- Reset filters must restore Any.
+
+## General requirements
+
+- Reuse the existing exploration filter state rather than introducing separate competing filter systems.
+- Preserve all existing global filters and summary statistics.
+- Preserve the independent behavior of Q1 through Q10. Exploration controls must not alter their answers.
+- Maintain the existing visual style and responsive layout.
+- Include descriptive labels, helpful instructions, and friendly empty-result messages.
+- Maintain compatibility with the existing GitHub Pages publishing workflow.
+- Do not modify any original dataset files.
+
+## Testing and verification
+
+- Independently verify representative map-selected city results against Python or SQL.
+- Test slider-to-input and input-to-slider synchronization.
+- Test inclusive distance boundaries and missing distances.
+- Test all four garage filter options against actual dataset values.
+- Report the number of Yes, No, and Unknown garage records within the valid-price scope.
+- Verify representative combinations of city, year, bedroom count, price, distance, and garage filters against Python.
+- Test reset behavior and conflicting filter selections.
+- Add automated tests for the actual filter state and rendering paths.
+- Run all existing Q1–Q10 and exploration regression tests.
+- Attempt real browser interaction testing if supported. Clearly report any limitations.
+- Update AGENT_LOG.md with the changes and verification results.
+
+Do not implement shareable URL filters, side-by-side comparisons, sortable tables, insights, or the dedicated design improvement rounds yet.
+
+Work on a new branch and do not merge directly into main.
+
+When finished, summarize the implemented features, libraries used, sample numerical results, data handling decisions, tests performed, and any limitations."
+- **Agent produced:** Updated latest `main`, reread the required project guidance, and created branch `codex/map-distance-garage-filters`. Added a Leaflet map to the exploration section, showing city/state markers at dataset-derived median coordinates, popups with clearly scoped counts and prices, selection highlighting, map/dropdown synchronization, and city/campus conflict resolution. Added a dataset-bounded dual distance slider with precise decimal inputs and shared state, plus Any/Yes/No/Unknown garage filtering. Added Python reference output and automated tests for the map rendering path, filters, controls, and reset behavior.
+- **Checked or changed:** The independent Python verifier reads all 35,442 rows and finds 35,371 valid-price sales, 18 cities, and observed distance bounds of 0.2–15.1 miles. Within valid-price rows, garage counts are 25,435 Yes, 9,936 No, and 0 Unknown. Example city results: Davis has 941 valid-price sales and a 2.0-mile median distance; Gainesville has 5,467 sales and a 4.3-mile median distance. A combined Gainesville 2024, 3-bedroom, $100,000–$500,000, 2–5-mile, garage-Yes selection matches Python at 259 sales with 3.8-mile median distance. `npm test` passed all existing Q1–Q10 and exploration regressions, plus seven new tests exercising actual Leaflet and control renderers, slider/input synchronization, inclusive distances, missing coordinates/distances, unknown garage values, city/campus conflicts, reset, and representative Python parity. JavaScript/Python syntax checks and `git diff --check` passed. Chromium loaded the site and verified dropdown, decimal distance, garage, reset, and unchanged Q1–Q10 content. The environment blocks access to unpkg.com (HTTP 403), so Leaflet did not load in Chromium and live map tile/marker interaction could not be verified there; the actual map renderer and marker callback were exercised in automated tests with a Leaflet API test double. No original dataset files were changed."

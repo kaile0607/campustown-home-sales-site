@@ -1,6 +1,6 @@
 export const VALID_PRICE_MIN = 10_000;
 export const VALID_PRICE_MAX = 5_000_000;
-export const DEFAULT_EXPLORATION_STATE = Object.freeze({ campus:'all', city:'all', year:'all', bedrooms:'all', minPrice:VALID_PRICE_MIN, maxPrice:VALID_PRICE_MAX });
+export const DEFAULT_EXPLORATION_STATE = Object.freeze({ campus:'all', city:'all', year:'all', bedrooms:'all', minPrice:VALID_PRICE_MIN, maxPrice:VALID_PRICE_MAX, distanceMin:null, distanceMax:null, distanceActive:false, garage:'any' });
 
 export function validPriceRows(rows) {
   return rows.filter(row => Number.isFinite(row.sale_price) && row.sale_price >= VALID_PRICE_MIN && row.sale_price <= VALID_PRICE_MAX);
@@ -28,13 +28,18 @@ export function filterExplorationRows(rows,state=DEFAULT_EXPLORATION_STATE) {
   const price=normalizePriceRange(Number(state.minPrice),Number(state.maxPrice));
   if(!price.valid)return {valid:false,rows:[],price};
   if(price.empty)return {valid:true,rows:[],price};
+  if(state.distanceActive&&(!Number.isFinite(state.distanceMin)||!Number.isFinite(state.distanceMax)||state.distanceMin>state.distanceMax))return {valid:false,reason:'distance',rows:[],price};
   const filtered=rows.filter(row=>Number.isFinite(row.sale_price)&&row.sale_price>=price.min&&row.sale_price<=price.max&&
     (state.campus==='all'||row.university===state.campus)&&
     (state.city==='all'||cityKey(row)===state.city)&&
     (state.year==='all'||row.sale_date?.slice(0,4)===String(state.year))&&
-    (state.bedrooms==='all'||row.beds===Number(state.bedrooms)));
+    (state.bedrooms==='all'||row.beds===Number(state.bedrooms))&&
+    (!state.distanceActive||(Number.isFinite(row.miles_to_campus)&&row.miles_to_campus>=state.distanceMin&&row.miles_to_campus<=state.distanceMax))&&
+    (state.garage==='any'||(state.garage==='yes'&&row.has_garage===1)||(state.garage==='no'&&row.has_garage===0)||(state.garage==='unknown'&&row.has_garage!==0&&row.has_garage!==1)));
   return {valid:true,rows:filtered,price};
 }
 
 export function createExplorationState() { return { ...DEFAULT_EXPLORATION_STATE }; }
 export function updateExplorationState(state, patch) { return { ...state, ...patch }; }
+export function distanceBounds(rows){const vals=rows.map(r=>r.miles_to_campus).filter(Number.isFinite);return vals.length?{min:Math.min(...vals),max:Math.max(...vals)}:{min:0,max:0};}
+export function resolveCityCampusSelection(state,city,campusForCity){const campus=city!=='all'&&state.campus!=='all'&&campusForCity(city)!==state.campus?campusForCity(city):state.campus;return {...state,city,campus:campus||'all'};}
