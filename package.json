@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:questions": "node --test scripts/test_question_rendering.mjs"
+  }
+}
