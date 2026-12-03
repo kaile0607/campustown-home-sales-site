@@ -1,4 +1,4 @@
-import { validPriceRows } from './filters.js';
+import { validPriceRows, VALID_PRICE_MIN, VALID_PRICE_MAX } from './filters.js';
 
 export const valuesOf = (rows, field) => rows.map(row => row[field]).filter(Number.isFinite);
 export function mean(values) { return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null; }
@@ -46,4 +46,30 @@ export function analyzeQ1toQ6(rows) {
   const q5=[...campusGroups].map(([campus,data])=>{const days=valid.filter(r=>r.university===campus).map(daysOnMarket).filter(Number.isFinite);return {campus,median:median(days),count:days.length};});
   const q6=[...campusGroups].map(([campus])=>{const data=valid.filter(r=>r.university===campus&&Number.isFinite(r.tax_annual_amount)&&r.tax_annual_amount>0&&r.tax_annual_amount<r.sale_price*.1);const tax=data.reduce((s,r)=>s+r.tax_annual_amount,0),price=data.reduce((s,r)=>s+r.sale_price,0);return {campus,tax,price,count:data.length,burden:price?tax/price*100:null};});
   return {q1:cityValid.map(x=>({...x,median:x.median})),q2:cityAll,q3:{all:allRanks,valid:validRanks},q4,q5,q6};
+}
+
+export function analyzeQ7(rows, beds) {
+  const eligible=validPriceRows(rows).filter(r=>r.beds===beds),groups=new Map();
+  for(const row of rows){const key=`${row.city}, ${row.state}`;if(!groups.has(key))groups.set(key,[]);}
+  for(const row of eligible){const key=`${row.city}, ${row.state}`;groups.get(key).push(row.sale_price);}
+  return [...groups].map(([city,prices])=>({city,count:prices.length,median:median(prices)}));
+}
+export function analyzeQ8(rows, minPrice, maxPrice) {
+  if(!Number.isFinite(minPrice)||!Number.isFinite(maxPrice)||minPrice>maxPrice)return {invalid:true,results:[]};
+  const low=Math.max(minPrice,VALID_PRICE_MIN),high=Math.min(maxPrice,VALID_PRICE_MAX);
+  const groups=new Map();for(const row of rows){const key=`${row.city}, ${row.state}`;if(!groups.has(key))groups.set(key,[]);}
+  if(low>high)return {invalid:false,results:[...groups].map(([city])=>({city,count:0,median:null}))};
+  for(const row of validPriceRows(rows))if(row.sale_price>=low&&row.sale_price<=high){const d=daysOnMarket(row);if(d===null)continue;groups.get(`${row.city}, ${row.state}`).push(d);}
+  return {invalid:false,results:[...groups].map(([city,days])=>({city,count:days.length,median:median(days)}))};
+}
+export function analyzeQ9(rows, city, year) {
+  const monthly=Array(12).fill(0);
+  for(const row of rows){if(`${row.city}, ${row.state}`!==city)continue;const date=dateParts(row.sale_date);if(date?.year===year)monthly[date.month-1]++;}
+  return monthly.map((count,index)=>({month:index+1,count}));
+}
+export function analyzeQ10(rows, campus, budget, minimumBeds) {
+  if(!Number.isFinite(budget)||!Number.isFinite(minimumBeds))return {invalid:true,count:0,distances:[],median:null,used:0};
+  const matches=validPriceRows(rows).filter(r=>r.university===campus&&r.sale_price<=Math.min(budget,VALID_PRICE_MAX)&&r.beds>=minimumBeds);
+  const distances=matches.map(r=>r.miles_to_campus).filter(Number.isFinite);
+  return {invalid:false,count:matches.length,distances,median:median(distances),used:distances.length};
 }
