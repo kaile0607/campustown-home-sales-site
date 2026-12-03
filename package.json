@@ -3,6 +3,7 @@
   "type": "module",
   "scripts": {
     "test:questions": "node --test scripts/test_question_rendering.mjs",
-    "test:interactive": "node --test scripts/test_q7_q10.mjs"
+    "test:interactive": "node --test scripts/test_q7_q10.mjs",
+    "test:exploration": "node --test scripts/test_exploration.mjs"
   }
 }

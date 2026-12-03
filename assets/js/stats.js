@@ -73,3 +73,8 @@ export function analyzeQ10(rows, campus, budget, minimumBeds) {
   const distances=matches.map(r=>r.miles_to_campus).filter(Number.isFinite);
   return {invalid:false,count:matches.length,distances,median:median(distances),used:distances.length};
 }
+
+export function summarizeExploration(rows) {
+  const prices=valuesOf(rows,'sale_price'),days=rows.map(daysOnMarket).filter(Number.isFinite),distances=valuesOf(rows,'miles_to_campus');
+  return {salesCount:rows.length,medianPrice:median(prices),priceCount:prices.length,medianDays:median(days),daysCount:days.length,medianDistance:median(distances),distanceCount:distances.length,cities:new Set(rows.map(r=>`${r.city}, ${r.state}`)).size,campuses:new Set(rows.map(r=>r.university)).size};
+}
