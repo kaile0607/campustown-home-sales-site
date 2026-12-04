@@ -22,7 +22,7 @@ test('Q7-Q10 renderers create correct chart types, answers, and empty/error stat
  const q7=renderQ7(rows,4);assert.match(q7.chart,/<svg/);assert.match(q7.answer,/lowest median sale price/);const noQ7=renderQ7(rows,99);assert.match(noQ7.table,/No qualifying sales/);assert.match(noQ7.answer,/No sales/);
  const q8=renderQ8(rows,300000,200000);assert.match(q8.answer,/valid price range/);assert.match(q8.chart,/Correct the price range/);
  const empty8=renderQ8(rows,0,1000);assert.match(empty8.answer,/No sales/);
- const q9=renderQ9(rows,'Madison, WI',2024);assert.match(q9.chart,/Monthly completed sales/);assert.equal((q9.chart.match(/<circle/g)||[]).length,12);
+ const q9=renderQ9(rows,'Madison, WI',2024);assert.match(q9.chart,/Monthly home sales/);assert.equal((q9.chart.match(/<circle/g)||[]).length,12);
  const q10=renderQ10(rows,'University of California, Davis',500000,3);assert.match(q10.chart,/Histogram/);assert.match(q10.answer,/maximum budget/);
 });
 
@@ -48,6 +48,7 @@ test('interactive controls update Q7-Q10 outputs without relying on global filte
  }
  const root={innerHTML:'',querySelector(selector){const id=selector.match(/#(q\d+)/)?.[1];return panels.get(id)}};
  mountInteractiveQuestions(rows,root);
+ for(const title of ['Median Home Prices by Bedroom Count','Days on Market by Sale Price Range','Monthly Home Sales','Distance to Campus for Qualifying Homes'])assert.ok(root.innerHTML.includes(`<h4>${title}</h4>`),`expected descriptive chart title ${title}`);
  const changed=[];
  for(const id of ['q7','q8','q9','q10']){const keys=[...controls.keys()].filter(k=>k.startsWith(`${id}:`));for(const key of keys){const control=controls.get(key);const old=control.value;control.value=key.endsWith(':beds')?'4':key.endsWith(':min')?'100000':key.endsWith(':max')?'200000':key.endsWith(':year')?'2024':key.endsWith(':city')?'Madison, WI':key.endsWith(':campus')?'University of California, Davis':key.endsWith(':budget')?'400000':old;control.listeners.input?.({target:control});changed.push(key);}}
  assert.ok(changed.some(x=>x==='q7:beds'));for(const id of ['q7','q8','q9','q10']){assert.ok(panels.get(id).answer.length>20,`${id} answer updated`);assert.match(panels.get(id).chart,/<svg|empty-state/);}

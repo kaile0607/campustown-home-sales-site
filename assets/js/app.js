@@ -7,11 +7,8 @@ import { bindDistanceControls } from './distance-controls.js';
 import { renderMarketComparison } from './comparison.js';
 import { createSortableResultsTable } from './results-table.js';
 import { applyQuestionSettings, parseShareableState, replaceShareableUrl } from './shareable-state.js';
+import { formatCurrency, formatCount, formatNumber1 } from './format.js';
 
-const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
-const integer=new Intl.NumberFormat('en-US');
-const oneDecimal=new Intl.NumberFormat('en-US',{maximumFractionDigits:1,minimumFractionDigits:1});
-const distanceValue=new Intl.NumberFormat('en-US',{maximumFractionDigits:10});
 const ids={campus:'explore-campus',city:'explore-city',year:'explore-year',bedrooms:'explore-bedrooms',minPrice:'explore-min-price',maxPrice:'explore-max-price',garage:'explore-garage'};
 let sales=[],state=createExplorationState(),bounds={min:0,max:0},mapControl=null,citySummaries=[],shareSettings=null,shareReady=false,questionSettingsApplied=false,restoringQuestions=false;
 let distanceControl,resultsTable,comparisonType='city',comparison={type:'city',a:'',b:''},sortState={by:'city',direction:'asc'},lastFiltered=[];
@@ -40,15 +37,15 @@ function render(){
  const result=filterExplorationRows(sales,state),message=el('explore-message'),chart=el('chart');
  if(!result.valid){message.className='exploration-message error';message.textContent=result.reason==='distance'?'Choose a minimum distance that is no greater than the maximum.':'Enter a valid price range with the minimum no greater than the maximum.';for(const id of ['sales-total','median-price','median-dom','median-distance','city-total'])el(id).textContent='—';el('dom-caption').textContent='No statistics shown for an invalid range';el('distance-caption').textContent='No statistics shown for an invalid range';chart.className='status';chart.textContent='Correct the filter range to see city medians.';lastFiltered=[];resultsTable?.render([]);syncShareableUrl();return;}
  const filtered=result.rows,summary=summarizeExploration(filtered);lastFiltered=filtered;
- el('sales-total').textContent=integer.format(summary.salesCount);el('median-price').textContent=summary.priceCount?money.format(summary.medianPrice):'—';
- el('price-caption').textContent=`${integer.format(summary.priceCount)} matching sales in the inclusive valid-price range`;
- el('median-dom').textContent=summary.daysCount?`${oneDecimal.format(summary.medianDays)} days`:'—';el('dom-caption').textContent=`${integer.format(summary.daysCount)} of ${integer.format(summary.salesCount)} matching sales have both list and contract dates`;
- el('median-distance').textContent=summary.distanceCount?`${oneDecimal.format(summary.medianDistance)} mi`:'—';el('distance-caption').textContent=`${integer.format(summary.distanceCount)} of ${integer.format(summary.salesCount)} matching sales have a reported distance`;
- el('city-total').textContent=integer.format(summary.cities);
+ el('sales-total').textContent=formatCount(summary.salesCount);el('median-price').textContent=summary.priceCount?formatCurrency(summary.medianPrice):'—';
+ el('price-caption').textContent=`${formatCount(summary.priceCount)} matching sales in the inclusive valid-price range`;
+ el('median-dom').textContent=summary.daysCount?`${formatNumber1(summary.medianDays)} days`:'—';el('dom-caption').textContent=`${formatCount(summary.daysCount)} of ${formatCount(summary.salesCount)} matching sales have both list and contract dates`;
+ el('median-distance').textContent=summary.distanceCount?`${formatNumber1(summary.medianDistance)} mi`:'—';el('distance-caption').textContent=`${formatCount(summary.distanceCount)} of ${formatCount(summary.salesCount)} matching sales have a reported distance`;
+ el('city-total').textContent=formatCount(summary.cities);
  const selectedCampus=state.campus==='all'?'all campus areas':state.campus,selectedCity=state.city==='all'?'all cities':state.city,selectedYear=state.year==='all'?'all years':state.year,selectedBeds=state.bedrooms==='all'?'any bedroom count':`${state.bedrooms} bedrooms`,garageText=state.garage==='any'?'any garage status':`${state.garage} garage status`;
- const distanceText=state.distanceActive?`distance ${distanceValue.format(state.distanceMin)}–${distanceValue.format(state.distanceMax)} miles`:'any campus distance';
- message.className='exploration-message';message.textContent=filtered.length?`${integer.format(filtered.length)} sales match ${selectedCampus}, ${selectedCity}, ${selectedYear}, ${selectedBeds}, ${garageText}, ${distanceText}, and prices ${money.format(result.price.min)}–${money.format(result.price.max)}.`:'No sales match these filters. Try widening your selection.';
- el('chart-subtitle').textContent=`${integer.format(summary.cities)} cities · ${integer.format(summary.campuses)} campus areas in the current selection`;
+ const distanceText=state.distanceActive?`distance ${formatNumber1(state.distanceMin)}–${formatNumber1(state.distanceMax)} miles`:'any campus distance';
+ message.className='exploration-message';message.textContent=filtered.length?`${formatCount(filtered.length)} sales match ${selectedCampus}, ${selectedCity}, ${selectedYear}, ${selectedBeds}, ${garageText}, ${distanceText}, and prices ${formatCurrency(result.price.min)}–${formatCurrency(result.price.max)}.`:'No sales match these filters. Try widening your selection.';
+ el('chart-subtitle').textContent=`${formatCount(summary.cities)} cities · ${formatCount(summary.campuses)} campus areas in the current selection`;
  renderMedianPriceChart(chart,filtered,'all');resultsTable?.render(filtered);syncShareableUrl();
 }
 
@@ -84,7 +81,7 @@ loadSales().then(rows=>{
  el('compare-type').addEventListener('change',()=>{const type=el('compare-type').value;setComparisonOptions(type);updateComparison();});el('compare-a').addEventListener('change',updateComparison);el('compare-b').addEventListener('change',updateComparison);updateComparison();
  for(const id of Object.values(ids)){if(id===ids.garage)continue;el(id).addEventListener('input',()=>{if(id===ids.city)selectCity(el(id).value);else if(id===ids.campus){if(el(id).value!=='all'&&state.city!=='all'&&campusForCity(state.city)!==el(id).value)selectCity('all');else render();}else render();});el(id).addEventListener('change',()=>{if(id===ids.city)selectCity(el(id).value);else if(id===ids.campus){if(el(id).value!=='all'&&state.city!=='all'&&campusForCity(state.city)!==el(id).value)selectCity('all');else render();}else render();});}
  el(ids.garage).addEventListener('change',render);el('reset-exploration').addEventListener('click',reset);el('copy-share-link').addEventListener('click',copyShareableLink);
- const scopedGarage=validPriceRows(rows).reduce((counts,row)=>{const key=row.has_garage===1?'yes':row.has_garage===0?'no':'unknown';counts[key]++;return counts;},{yes:0,no:0,unknown:0});el('garage-data-note').textContent=`Valid-price dataset: ${integer.format(scopedGarage.yes)} Yes · ${integer.format(scopedGarage.no)} No · ${integer.format(scopedGarage.unknown)} Unknown.`;
+ const scopedGarage=validPriceRows(rows).reduce((counts,row)=>{const key=row.has_garage===1?'yes':row.has_garage===0?'no':'unknown';counts[key]++;return counts;},{yes:0,no:0,unknown:0});el('garage-data-note').textContent=`Valid-price dataset: ${formatCount(scopedGarage.yes)} Yes · ${formatCount(scopedGarage.no)} No · ${formatCount(scopedGarage.unknown)} Unknown.`;
  if(globalThis.L){mapControl=mountCityMap(globalThis.L,el('city-map'),rows,{selectedCity:state.city,onSelect:city=>selectCity(city,{fromMap:true})});el('map-status').textContent=`${citySummaries.length} cities · OpenStreetMap`;setTimeout(()=>mapControl.map.invalidateSize(),100);}else{el('map-status').textContent='Map unavailable';el('city-map').innerHTML='<p class="empty-state">The map could not be loaded. Use the city dropdown instead.</p>';}
  shareReady=true;render();applyPendingQuestionSettings();
 }).catch(error=>{el('explore-message').className='exploration-message error';el('explore-message').textContent='Housing data could not be loaded. Please reload the page.';console.error(error);});
