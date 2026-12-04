@@ -1,6 +1,6 @@
 import { loadSales } from './data.js';
 import { analyzeQ7, analyzeQ8, analyzeQ9, analyzeQ10 } from './stats.js';
-import { formatCurrency, formatCount, formatDays, formatMiles } from './format.js';
+import { formatCurrency, formatEnteredCurrency, formatCount, formatDays, formatMiles } from './format.js';
 
 const MIN_PRICE = 10000, MAX_PRICE = 5000000;
 const oneDecimal = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -61,7 +61,8 @@ function histogram(distances, median) {
 export function renderQ7(rows, beds) {
   const data = analyzeQ7(rows, beds), matched = data.filter(item => item.count), lowest = Math.min(...matched.map(item => item.median));
   const winners = matched.filter(item => item.median === lowest);
-  const answer = matched.length ? `At exactly ${formatCount(beds)} bedrooms, ${winners.map(item => `<strong>${esc(item.city)}</strong>`).join(', ')} ${winners.length === 1 ? 'has' : 'tie for'} the lowest median sale price at <strong>${formatCurrency(lowest)}</strong>.` : `No sales with exactly ${formatCount(beds)} bedrooms fall within the valid price range.`;
+  const bedroomLabel = Number(beds) === 1 ? 'bedroom' : 'bedrooms';
+  const answer = matched.length ? `At exactly ${formatCount(beds)} ${bedroomLabel}, ${winners.map(item => `<strong>${esc(item.city)}</strong>`).join(', ')} ${winners.length === 1 ? 'has' : 'tie for'} the lowest median sale price at <strong>${formatCurrency(lowest)}</strong>.` : `No sales with exactly ${formatCount(beds)} ${bedroomLabel} fall within the valid price range.`;
   return {answer, chart: hbars(data, item => item.median, formatCurrency, item => item.median === lowest, 'Median home sale price (USD)'), table: table(['City','Sales','Median sale price'], data.map(item => `<tr class="${item.count && item.median === lowest ? 'answer-row' : ''}"><td>${esc(item.city)}</td><td>${formatCount(item.count)}</td><td>${item.median === null ? 'No qualifying sales' : formatCurrency(item.median)}</td></tr>`).join(''))};
 }
 
@@ -71,21 +72,22 @@ export function renderQ8(rows, min, max) {
   const data = analyzed.results, matches = data.filter(item => item.median !== null);
   if (!matches.length) return {answer:'No sales with both listing and contract dates match this price range.', chart:'<p class="empty-state">No eligible sales match this inclusive price range.</p>', table:table(['City','Sales used','Median days on market'], data.map(item => `<tr><td>${esc(item.city)}</td><td>0</td><td>No eligible sales</td></tr>`).join(''))};
   const shortest = Math.min(...matches.map(item => item.median)), winners = matches.filter(item => item.median === shortest);
-  return {answer:`Shortest median days on market: ${winners.map(item => `<strong>${esc(item.city)}</strong>`).join(', ')} at <strong>${formatDays(shortest)}</strong>, using prices from ${formatCurrency(Math.max(min, MIN_PRICE))} to ${formatCurrency(Math.min(max, MAX_PRICE))} inclusive.`, chart:hbars(data, item => item.median, formatDays, item => item.median === shortest, 'Median time from listing to contract (days)'), table:table(['City','Sales used','Median days on market'], data.map(item => `<tr class="${item.median === shortest ? 'answer-row' : ''}"><td>${esc(item.city)}</td><td>${formatCount(item.count)}</td><td>${item.median === null ? 'No eligible sales' : formatDays(item.median)}</td></tr>`).join(''))};
+  return {answer:`Shortest median days on market: ${winners.map(item => `<strong>${esc(item.city)}</strong>`).join(', ')} at <strong>${formatDays(shortest)}</strong>, using prices from ${formatEnteredCurrency(Math.max(min, MIN_PRICE))} to ${formatEnteredCurrency(Math.min(max, MAX_PRICE))} inclusive.`, chart:hbars(data, item => item.median, formatDays, item => item.median === shortest, 'Median time from listing to contract (days)'), table:table(['City','Sales used','Median days on market'], data.map(item => `<tr class="${item.median === shortest ? 'answer-row' : ''}"><td>${esc(item.city)}</td><td>${formatCount(item.count)}</td><td>${item.median === null ? 'No eligible sales' : formatDays(item.median)}</td></tr>`).join(''))};
 }
 
 export function renderQ9(rows, city, year) {
   const data = analyzeQ9(rows, city, year), busiestCount = Math.max(...data.map(item => item.count));
   const busiest = data.filter(item => item.count === busiestCount).map(item => item.month);
   const monthNames = busiest.map(month => new Date(2000, month - 1).toLocaleString('en-US', {month:'long'}));
-  return {answer:`${monthNames.join(', ')} ${monthNames.length === 1 ? 'had' : 'tied for'} the most sales in ${formatCount(year)} for ${esc(city)}: <strong>${formatCount(busiestCount)} sales</strong>.`, chart:lineChart(data, busiest, city, year), table:table(['Month','Sales'], data.map(item => `<tr class="${busiest.includes(item.month) ? 'answer-row' : ''}"><td>${new Date(2000, item.month - 1).toLocaleString('en-US', {month:'long'})}</td><td>${formatCount(item.count)}</td></tr>`).join(''))};
+  return {answer:`${monthNames.join(', ')} ${monthNames.length === 1 ? 'had' : 'tied for'} the most sales in ${String(year)} for ${esc(city)}: <strong>${formatCount(busiestCount)} sales</strong>.`, chart:lineChart(data, busiest, city, year), table:table(['Month','Sales'], data.map(item => `<tr class="${busiest.includes(item.month) ? 'answer-row' : ''}"><td>${new Date(2000, item.month - 1).toLocaleString('en-US', {month:'long'})}</td><td>${formatCount(item.count)}</td></tr>`).join(''))};
 }
 
 export function renderQ10(rows, campus, budget, beds) {
   const result = analyzeQ10(rows, campus, budget, beds);
   if (result.invalid) return {answer:'Enter a numeric maximum budget and minimum bedroom count.', chart:'<p class="empty-state">Complete the controls to see distances.</p>'};
   const distance = result.median === null ? 'No qualifying sales have a reported campus distance' : `Median distance is <strong>${formatMiles(result.median)}</strong>`;
-  return {answer:`<strong>${formatCount(result.count)} sales</strong> match ${esc(campus)}, a maximum budget of ${formatCurrency(Math.min(budget, MAX_PRICE))}, and at least ${formatCount(beds)} bedrooms. ${distance} (${formatCount(result.used)} sales used for the distance median).`, chart:histogram(result.distances, result.median)};
+  const bedroomLabel = Number(beds) === 1 ? 'bedroom' : 'bedrooms';
+  return {answer:`<strong>${formatCount(result.count)} sales</strong> match ${esc(campus)}, a maximum budget of ${formatEnteredCurrency(Math.min(budget, MAX_PRICE))}, and at least ${formatCount(beds)} ${bedroomLabel}. ${distance} (${formatCount(result.used)} sales used for the distance median).`, chart:histogram(result.distances, result.median)};
 }
 
 const questionText = {
