@@ -29,6 +29,7 @@ export function mountInteractiveQuestions(rows,root=document.querySelector('#q7-
  on('q9','city',update9);on('q9','year',update9);
  const update10=()=>update('q10',renderQ10(rows,root.querySelector('#q10 [data-input="campus"]').value,numeric(root.querySelector('#q10 [data-input="budget"]')),Number(root.querySelector('#q10 [data-input="beds"]').value)));
  on('q10','campus',update10);on('q10','budget',update10);on('q10','beds',update10);
+ if(typeof root.dispatchEvent==='function'&&typeof CustomEvent!=='undefined')root.dispatchEvent(new CustomEvent('interactive-questions-ready',{bubbles:true}));
  return {update};
 }
 if(typeof document!=='undefined'&&document.querySelector('#q7-q10'))loadSales().then(rows=>mountInteractiveQuestions(rows)).catch(error=>{document.querySelector('#q7-q10').innerHTML='<p class="status error">Interactive question data could not be loaded.</p>';console.error(error);});

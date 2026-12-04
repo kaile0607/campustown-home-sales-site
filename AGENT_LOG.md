@@ -151,3 +151,102 @@ Work on a new branch and do not merge directly into main.
 When finished, summarize the implemented features, libraries used, sample numerical results, data handling decisions, tests performed, and any limitations."
 - **Agent produced:** Updated latest `main`, reread the required project guidance, and created branch `codex/map-distance-garage-filters`. Added a Leaflet map to the exploration section, showing city/state markers at dataset-derived median coordinates, popups with clearly scoped counts and prices, selection highlighting, map/dropdown synchronization, and city/campus conflict resolution. Added a dataset-bounded dual distance slider with precise decimal inputs and shared state, plus Any/Yes/No/Unknown garage filtering. Added Python reference output and automated tests for the map rendering path, filters, controls, and reset behavior.
 - **Checked or changed:** The independent Python verifier reads all 35,442 rows and finds 35,371 valid-price sales, 18 cities, and observed distance bounds of 0.2–15.1 miles. Within valid-price rows, garage counts are 25,435 Yes, 9,936 No, and 0 Unknown. Example city results: Davis has 941 valid-price sales and a 2.0-mile median distance; Gainesville has 5,467 sales and a 4.3-mile median distance. A combined Gainesville 2024, 3-bedroom, $100,000–$500,000, 2–5-mile, garage-Yes selection matches Python at 259 sales with 3.8-mile median distance. `npm test` passed all existing Q1–Q10 and exploration regressions, plus seven new tests exercising actual Leaflet and control renderers, slider/input synchronization, inclusive distances, missing coordinates/distances, unknown garage values, city/campus conflicts, reset, and representative Python parity. JavaScript/Python syntax checks and `git diff --check` passed. Chromium loaded the site and verified dropdown, decimal distance, garage, reset, and unchanged Q1–Q10 content. The environment blocks access to unpkg.com (HTTP 403), so Leaflet did not load in Chromium and live map tile/marker interaction could not be verified there; the actual map renderer and marker callback were exercised in automated tests with a Leaflet API test double. No original dataset files were changed."
+
+## 2026-12-04: Add shareable filters, market comparison, and sortable results
+
+- **Asked:** "Pull the latest main branch first. Read AGENTS.md, docs/data_description_sheet.md, and docs/PROJECT_REQUIREMENTS.md.
+
+Q1 through Q10, global exploration filters, interactive map, synchronized distance range slider, and garage filter have been implemented and merged.
+
+For this round, implement three additional required features: shareable URL filters, side-by-side market comparisons, and a sortable results table.
+
+## Feature 1: Shareable URL filters
+
+- Serialize the current exploration filter settings into the website URL using URL query parameters.
+- Include campus, city/state, sale year, bedroom count, minimum and maximum price, distance range and its active state, and garage status.
+- Also preserve the independent Q7 through Q10 input settings so a shared link restores the same analytical view.
+- Automatically restore valid filter settings when the website is opened from a shared URL.
+- Keep the URL synchronized when visitors change controls, select map markers, drag the distance slider, or reset filters.
+- Use the existing centralized state rather than creating a separate filtering system.
+- Handle missing, malformed, invalid, and out-of-range URL parameters gracefully.
+- Correctly encode city and campus names containing spaces, commas, and special characters.
+- Avoid triggering a full page reload on each filter change.
+- Avoid creating excessive browser history entries while typing or dragging sliders.
+- Add a styled "Copy shareable link" button with accessible success feedback.
+- Ensure the reset button removes or resets the relevant exploration parameters while preserving independent question settings.
+- Maintain GitHub Pages compatibility.
+
+## Feature 2: Side-by-side market comparison
+
+- Add a dedicated section titled "Compare housing markets."
+- Allow visitors to choose whether to compare cities or campus areas.
+- Provide two independent location selectors populated from the dataset.
+- Use city and state together for city comparisons and university for campus comparisons.
+- Display at least the median sale price and number of valid-price sales for each selected location.
+- Also include median days on market and median distance to campus if available.
+- Clearly label the data scope and which transactions are included.
+- Apply the valid-price rule and handle missing dates and numerical values correctly.
+- Keep the comparison independent of the global location filters so visitors can always compare two different areas.
+- Include a clear visual comparison of the selected markets, using comparison cards and appropriate charts or bars.
+- Show the absolute or percentage difference in median prices where meaningful.
+- Update the results automatically when either selection changes.
+- Handle empty results and selecting the same location twice gracefully.
+- Preserve the comparison selections in the shareable URL.
+- Ensure Q1 through Q10 remain unaffected by comparison controls.
+
+## Feature 3: Sortable results table
+
+- Add a clearly labeled results table to the exploration section.
+- Use an aggregated city-level table containing all applicable cities under the current exploration filters.
+- Include columns for:
+  - City and state.
+  - Campus area.
+  - Number of matching sales.
+  - Median sale price.
+  - Median days on market.
+  - Median distance to campus.
+- Update the table automatically whenever any exploration filter changes.
+- Make each meaningful column sortable by clicking its header.
+- Support both ascending and descending sorting.
+- Sort numeric values numerically rather than as formatted text.
+- Handle missing values consistently and display them as unavailable rather than zero.
+- Use proper SVG or icon-based sorting indicators, not plain text arrow characters.
+- Clearly indicate the active sorting column and direction.
+- Make sortable headers keyboard accessible and use appropriate accessibility attributes such as aria-sort.
+- Preserve the selected sort order when filters change.
+- Ensure the table is readable and responsive on desktop and mobile without requiring horizontal page scrolling. Use a suitable stacked or adaptive presentation on narrow screens.
+- Provide a friendly message when no sales match the filters.
+
+## General requirements
+
+- Reuse the existing modular architecture and shared calculation functions.
+- Preserve all existing questions, charts, filters, map functionality, and slider synchronization.
+- Maintain the existing visual style.
+- Do not modify any original dataset files.
+- Maintain compatibility with GitHub Pages.
+- Do not introduce paid services or unnecessary build dependencies.
+
+## Testing and verification
+
+- Test URL serialization and restoration for every supported filter.
+- Test opening a shared URL in a fresh browser session.
+- Test URL encoding and malformed parameters.
+- Test reset behavior and synchronization between map selections, controls, and URL state.
+- Verify representative city and campus comparisons independently using Python or SQL.
+- Verify the aggregated results table against independently calculated statistics.
+- Test ascending and descending sorting for text and numeric columns, including missing values.
+- Test that table results update correctly when multiple exploration filters are applied.
+- Run all existing Q1 through Q10 and exploration regression tests.
+- Add automated rendering and interaction tests for the new features.
+- Attempt actual Chromium browser testing over HTTP and report any limitations.
+- Update AGENT_LOG.md with the changes, decisions, and tests performed.
+
+Do not implement the Insights section, final data and methods section, or dedicated design improvement rounds yet.
+
+Work on a new branch and do not merge directly into main.
+
+When finished, summarize the implemented features, sample numerical results, verification tests, browser testing results, and any limitations."
+- **Agent produced:** Pulled `origin/main` (including the map/distance/garage work), reread all three required project documents, and created `codex/shareable-comparison-sortable-table`. Added `shareable-state.js` for URL parsing, normalization, serialization, and restoration; comparison calculations and visual cards/bars; and a city-level results table with sortable SVG header controls, `aria-sort`, numeric/text sorting, and an adaptive mobile layout. The page now synchronizes exploration, comparison, sort, and Q7–Q10 settings through query parameters using `history.replaceState`, and provides a Copy shareable link button with live feedback.
+- **Checked or changed:** The independent Python verifier reports 35,442 source rows and 35,371 valid-price rows. Davis has 941 valid-price sales, a median price of $889,000, 11 median days on market (792 dated sales), and 2.0 median miles to campus. Gainesville has 5,467 valid-price sales, a $350,000 median, 25 median days (4,372 dated sales), and 4.3 miles. The University of Florida has 5,619 valid-price sales and a $355,000 median; Purdue has 4,612 sales and a $299,900 median. The combined Gainesville 2024/3-bedroom/$100,000–$500,000/2–5-mile/garage-Yes table result is 259 sales, $320,000 median price, 20.5 median days from 240 dated sales, and 3.8 miles. Python and JavaScript matched every comparison statistic and every row in both the full 18-city table and the filtered table. A bug risk caught during review was URL synchronization before asynchronous Q7–Q10 controls finished mounting: it could serialize their temporary defaults over restored values. The app now preserves parsed question settings until restoration has completed.
+
+  `npm test` passed all 22 tests: existing Q1–Q10 and exploration/map regressions plus six new tests for URL round-trips, malformed/out-of-range parameters, Q7–Q10 control restoration, Python comparison parity, all-city/filtered table parity, sortable numeric/text/missing values, renderer output, and sort interactions. Chromium over HTTP opened a share link in a fresh profile and restored exploration filters, all Q7–Q10 inputs, comparison choices, and descending sort state; filter changes changed the URL without reload or history growth, Q1–Q10 answers remained unchanged, reset preserved question/comparison/sort settings, and the copy button displayed success with clipboard permission granted. At a narrow emulated viewport the document width matched viewport width and all six table sort controls remained visible. The existing Leaflet CDN HTTP 403 limitation still prevents live tile/marker browser verification in this environment; automated map tests remain in the regression suite. JavaScript/Python syntax checks and `git diff --check` passed, and no dataset files were changed."
