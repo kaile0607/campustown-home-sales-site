@@ -7,15 +7,55 @@
   <title>College Town Homes | Housing Market Dashboard</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('college-town-homes-theme');
+        document.documentElement.dataset.theme = saved === 'dark' || saved === 'light'
+          ? saved
+          : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
-  <header class="topbar"><div class="shell nav"><div class="brand"><span class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M9 20v-6h6v6"/></svg></span>College Town Homes</div><div class="nav-note">Housing market · 2026</div></div></header>
+  <header class="site-header">
+    <div class="shell header-shell">
+      <div class="header-main">
+        <a class="brand" href="#overview" aria-label="College Town Homes, overview">
+          <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M9 20v-6h6v6"/></svg></span>
+          <span>College Town Homes</span>
+        </a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+          <svg id="theme-icon" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></svg>
+          <span id="theme-toggle-label">Dark mode</span>
+        </button>
+      </div>
+      <nav class="primary-nav" aria-label="Main navigation. Scroll horizontally on small screens to see every section.">
+        <a href="#overview">Overview</a>
+        <a href="#exploration">Explore</a>
+        <a href="#market-analysis">Market Analysis: Q1–Q6</a>
+        <a href="#interactive-questions">Interactive Questions: Q7–Q10</a>
+        <a href="#compare">Compare</a>
+        <a href="#insights">Insights</a>
+        <a href="#data-methods">Data and Methods</a>
+      </nav>
+    </div>
+  </header>
   <main class="shell">
-    <section class="hero"><div><div class="eyebrow">Home sales explorer</div><h1>Find your place<br>in the college town.</h1><p>Filter completed home sales and compare housing markets across university communities.</p></div></section>
+    <section class="hero" id="overview" aria-labelledby="page-title">
+      <div class="hero-copy"><div class="eyebrow">College-town housing analytics</div><h1 id="page-title">Find your place in the college town.</h1><p>Explore completed home sales around university communities. Compare prices, market timing, and distance to campus with filters built around the project’s documented data rules.</p><p class="hero-scope">Standard price statistics include sales from $10,000 to $5,000,000, inclusive.</p></div>
+      <section class="overview-summary" aria-label="Dataset coverage">
+        <article><span>Recorded transactions</span><strong id="overview-total-sales">Loading…</strong><small>All rows in the dataset</small></article>
+        <article><span>Valid-price transactions</span><strong id="overview-valid-sales">Loading…</strong><small>$10,000–$5,000,000 inclusive</small></article>
+        <article><span>Cities and towns</span><strong id="overview-city-count">Loading…</strong><small>City and state combined</small></article>
+        <article><span>Campus areas</span><strong id="overview-campus-count">Loading…</strong><small>From the university field</small></article>
+      </section>
+    </section>
     <section id="exploration" class="exploration-section" aria-labelledby="exploration-title"><div class="exploration-heading"><div><div class="eyebrow">Interactive exploration</div><h2 id="exploration-title">Explore the market</h2><p>These filters update only the exploration statistics, chart, and results table below. Graded Q1–Q10 results use their own fixed data or question-specific inputs.</p></div><div class="exploration-actions"><button id="copy-share-link" class="share-button" type="button">Copy shareable link</button><button id="reset-exploration" class="reset-button" type="button">Reset filters</button><span id="share-feedback" class="share-feedback" role="status" aria-live="polite"></span></div></div>
       <div class="exploration-filters" aria-label="Home sales exploration filters">
         <label>Campus area<select id="explore-campus"><option value="all">All campus areas</option></select></label>
@@ -33,11 +73,15 @@
     <section class="card dashboard"><div class="chart-heading"><div><h2>Median sale price by city</h2><p id="chart-subtitle">City and state medians for the filtered selection</p></div><span class="tag">USD · Median</span></div><div class="chart-wrap"><span class="axis-title">Sale price</span><div id="chart" class="status" role="img" aria-label="Bar chart of filtered median sale prices">Loading housing data…</div></div><div class="note"><span class="note-icon">i</span><div><strong>About the statistics.</strong> The exploration uses sales priced $10,000–$5,000,000 inclusive. All active filters apply together. Median days on market excludes sales without both listing and contract dates; median campus distance excludes missing distances. Each statistic shows the number of observations used.</div></div></section>
     <section class="card results-section" aria-labelledby="results-title"><div class="chart-heading"><div><h2 id="results-title">City-level results</h2><p>Aggregated results for the current exploration filters. Select a column header to sort.</p></div></div><div id="exploration-results" aria-live="polite"><p class="status">Loading city results…</p></div></section>
     </section>
-    <section class="card comparison-section" aria-labelledby="comparison-title"><div class="chart-heading"><div><div class="eyebrow">Independent comparison</div><h2 id="comparison-title">Compare housing markets</h2><p>Compare two cities or campus areas across the full valid-price dataset, independent of exploration filters.</p></div></div><div class="comparison-controls"><label>Compare<select id="compare-type"><option value="city">Cities</option><option value="campus">Campus areas</option></select></label><label>First location<select id="compare-a"></select></label><label>Second location<select id="compare-b"></select></label></div><div id="comparison-results" aria-live="polite"><p class="status">Loading market comparison…</p></div></section>
-    <section class="questions-intro"><div class="eyebrow">Full dataset analysis</div><h2>Questions 1–6</h2><p>These results use the full dataset and remain independent of the exploration filters above.</p></section>
-    <div id="q1-q6" class="question-grid"><p class="status">Calculating full-dataset results…</p></div>
-    <section class="questions-intro"><div class="eyebrow">Interactive analysis</div><h2>Questions 7–10</h2><p>Each question has its own inputs. These controls do not change the full-dataset answers above.</p></section>
-    <div id="q7-q10" class="question-grid"><p class="status">Loading interactive question data…</p></div>
+    <section class="card comparison-section" id="compare" aria-labelledby="comparison-title"><div class="chart-heading"><div><div class="eyebrow">Independent comparison</div><h2 id="comparison-title">Compare housing markets</h2><p>Compare two cities or campus areas across the full valid-price dataset, independent of exploration filters.</p></div></div><div class="comparison-controls"><label>Compare<select id="compare-type"><option value="city">Cities</option><option value="campus">Campus areas</option></select></label><label>First location<select id="compare-a"></select></label><label>Second location<select id="compare-b"></select></label></div><div id="comparison-results" aria-live="polite"><p class="status">Loading market comparison…</p></div></section>
+    <section class="analysis-section" id="market-analysis" aria-labelledby="q1-q6-title">
+      <section class="questions-intro"><div class="eyebrow">Full dataset analysis</div><h2 id="q1-q6-title">Questions 1–6</h2><p>These results use the full dataset and remain independent of the exploration filters above.</p></section>
+      <div id="q1-q6" class="question-grid"><p class="status">Calculating full-dataset results…</p></div>
+    </section>
+    <section class="analysis-section" id="interactive-questions" aria-labelledby="q7-q10-title">
+      <section class="questions-intro"><div class="eyebrow">Interactive analysis</div><h2 id="q7-q10-title">Questions 7–10</h2><p>Each question has its own inputs. These controls do not change the full-dataset answers above.</p></section>
+      <div id="q7-q10" class="question-grid"><p class="status">Loading interactive question data…</p></div>
+    </section>
     <section class="insights-area" id="insights" aria-labelledby="insights-title">
     <div class="questions-intro" id="insights-heading"><div class="eyebrow">What the data shows</div><h2 id="insights-title">Insights</h2><p>Notes on data quality and the analysis process.</p></div>
     <section class="card written-section" aria-labelledby="p1-title">

@@ -8,11 +8,24 @@ import { renderMarketComparison } from './comparison.js';
 import { createSortableResultsTable } from './results-table.js';
 import { applyQuestionSettings, parseShareableState, replaceShareableUrl } from './shareable-state.js';
 import { formatCurrency, formatCount, formatNumber1 } from './format.js';
+import { currentTheme, initTheme } from './theme.js';
 
 const ids={campus:'explore-campus',city:'explore-city',year:'explore-year',bedrooms:'explore-bedrooms',minPrice:'explore-min-price',maxPrice:'explore-max-price',garage:'explore-garage'};
 let sales=[],state=createExplorationState(),bounds={min:0,max:0},mapControl=null,citySummaries=[],shareSettings=null,shareReady=false,questionSettingsApplied=false,restoringQuestions=false;
 let distanceControl,resultsTable,comparisonType='city',comparison={type:'city',a:'',b:''},sortState={by:'city',direction:'asc'},lastFiltered=[];
 const el=id=>document.getElementById(id);
+initTheme();
+document.addEventListener('themechange',event=>{
+ mapControl?.setTheme(event.detail.theme);
+ if(mapControl)el('map-status').textContent=`${citySummaries.length} cities · ${event.detail.theme==='dark'?'Dark map':'OpenStreetMap'}`;
+});
+
+function updateOverviewSummary(rows){
+ el('overview-total-sales').textContent=formatCount(rows.length);
+ el('overview-valid-sales').textContent=formatCount(validPriceRows(rows).length);
+ el('overview-city-count').textContent=formatCount(new Set(rows.map(cityKey)).size);
+ el('overview-campus-count').textContent=formatCount(new Set(rows.map(row=>row.university).filter(Boolean)).size);
+}
 
 function fillSelect(id,values,allLabel){const select=el(id);for(const value of values){const option=document.createElement('option');option.value=value;option.textContent=value;select.append(option);}select.setAttribute('aria-label',allLabel);}
 function stateFromControls(){return {campus:el(ids.campus).value,city:el(ids.city).value,year:el(ids.year).value,bedrooms:el(ids.bedrooms).value,minPrice:el(ids.minPrice).value===''?NaN:Number(el(ids.minPrice).value),maxPrice:el(ids.maxPrice).value===''?NaN:Number(el(ids.maxPrice).value),garage:el(ids.garage).value};}
@@ -69,6 +82,7 @@ function copyShareableLink(){
 
 loadSales().then(rows=>{
  sales=rows;bounds=distanceBounds(rows);citySummaries=cityMapSummaries(rows);
+ updateOverviewSummary(rows);
  const campuses=[...new Set(rows.map(row=>row.university))].sort(),cities=[...new Set(rows.map(cityKey))].sort((a,b)=>a.localeCompare(b)),years=[...new Set(rows.map(row=>row.sale_date?.slice(0,4)).filter(Boolean))].sort(),bedrooms=[...new Set(rows.map(row=>row.beds).filter(Number.isFinite))].sort((a,b)=>a-b);
  const qDefaults={q7Beds:String(bedrooms[0]??''),q8Min:10000,q8Max:5000000,q9City:cities[0]??'',q9Year:years.at(-1)??'',q10Campus:campuses[0]??'',q10Budget:5000000,q10Beds:'1'};
  shareSettings=parseShareableState(location.search,{campuses,cities,years,bedrooms,distanceBounds:bounds,questionDefaults:qDefaults});
@@ -82,6 +96,6 @@ loadSales().then(rows=>{
  for(const id of Object.values(ids)){if(id===ids.garage)continue;el(id).addEventListener('input',()=>{if(id===ids.city)selectCity(el(id).value);else if(id===ids.campus){if(el(id).value!=='all'&&state.city!=='all'&&campusForCity(state.city)!==el(id).value)selectCity('all');else render();}else render();});el(id).addEventListener('change',()=>{if(id===ids.city)selectCity(el(id).value);else if(id===ids.campus){if(el(id).value!=='all'&&state.city!=='all'&&campusForCity(state.city)!==el(id).value)selectCity('all');else render();}else render();});}
  el(ids.garage).addEventListener('change',render);el('reset-exploration').addEventListener('click',reset);el('copy-share-link').addEventListener('click',copyShareableLink);
  const scopedGarage=validPriceRows(rows).reduce((counts,row)=>{const key=row.has_garage===1?'yes':row.has_garage===0?'no':'unknown';counts[key]++;return counts;},{yes:0,no:0,unknown:0});el('garage-data-note').textContent=`Valid-price dataset: ${formatCount(scopedGarage.yes)} Yes · ${formatCount(scopedGarage.no)} No · ${formatCount(scopedGarage.unknown)} Unknown.`;
- if(globalThis.L){mapControl=mountCityMap(globalThis.L,el('city-map'),rows,{selectedCity:state.city,onSelect:city=>selectCity(city,{fromMap:true})});el('map-status').textContent=`${citySummaries.length} cities · OpenStreetMap`;setTimeout(()=>mapControl.map.invalidateSize(),100);}else{el('map-status').textContent='Map unavailable';el('city-map').innerHTML='<p class="empty-state">The map could not be loaded. Use the city dropdown instead.</p>';}
+ if(globalThis.L){mapControl=mountCityMap(globalThis.L,el('city-map'),rows,{selectedCity:state.city,theme:currentTheme(),onSelect:city=>selectCity(city,{fromMap:true})});el('map-status').textContent=`${citySummaries.length} cities · ${currentTheme()==='dark'?'Dark map':'OpenStreetMap'}`;setTimeout(()=>mapControl.map.invalidateSize(),100);}else{el('map-status').textContent='Map unavailable';el('city-map').innerHTML='<p class="empty-state">The map could not be loaded. Use the city dropdown instead.</p>';}
  shareReady=true;render();applyPendingQuestionSettings();
 }).catch(error=>{el('explore-message').className='exploration-message error';el('explore-message').textContent='Housing data could not be loaded. Please reload the page.';console.error(error);});
