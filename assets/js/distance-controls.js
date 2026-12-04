@@ -28,5 +28,8 @@ export function bindDistanceControls({rangeMin,rangeMax,numberMin,numberMax,sele
  rangeMax.addEventListener('input',()=>set('max',rangeMax.value));
  numberMin.addEventListener('input',()=>setFromNumber('min',numberMin));
  numberMax.addEventListener('input',()=>setFromNumber('max',numberMax));
- return {reset(){values.min=bounds.min;values.max=bounds.max;sync();onChange({min:null,max:null,active:false});}};
+ return {
+  restore(min,max,active){values.min=clamp(Number.isFinite(min)?min:bounds.min,bounds);values.max=clamp(Number.isFinite(max)?max:bounds.max,bounds);if(values.min>values.max){values.min=bounds.min;values.max=bounds.max;active=false;}sync();onChange(active?{min:values.min,max:values.max,active:true}:{min:null,max:null,active:false});},
+  reset(){values.min=bounds.min;values.max=bounds.max;sync();onChange({min:null,max:null,active:false});}
+ };
 }
