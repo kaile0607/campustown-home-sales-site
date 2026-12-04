@@ -26,6 +26,21 @@ test('Q7-Q10 renderers create correct chart types, answers, and empty/error stat
  const q10=renderQ10(rows,'University of California, Davis',500000,3);assert.match(q10.chart,/Histogram/);assert.match(q10.answer,/maximum budget/);
 });
 
+test('visitor-facing years, price inputs, and bedroom grammar preserve their intended display',()=>{
+ const q9=renderQ9(rows,'Madison, WI',2026);
+ assert.match(q9.answer,/in 2026 for Madison, WI/);
+ assert.doesNotMatch(q9.answer,/2,026/);
+ const q8=renderQ8(rows,123456.78,345678.91);
+ assert.match(q8.answer, /\$123,456\.78 to \$345,678\.91 inclusive/);
+ const q10=renderQ10(rows,'Purdue University',400000.75,1);
+ assert.match(q10.answer,/maximum budget of \$400,000\.75/);
+ assert.match(q10.answer,/at least 1 bedroom/);
+ assert.doesNotMatch(q10.answer,/1 bedrooms/);
+ const q7=renderQ7(rows,1);
+ assert.match(q7.answer,/exactly 1 bedroom/);
+ assert.doesNotMatch(q7.answer,/1 bedrooms/);
+});
+
 test('numeric boundaries are inclusive and missing date/distance values are excluded, not zero-filled',()=>{
  const sample=[
   {city:'Edge',state:'ZZ',university:'Test U',sale_price:10000,beds:2,list_date:'2024-01-01',contract_date:'2024-01-11',sale_date:'2024-01-12',miles_to_campus:2},

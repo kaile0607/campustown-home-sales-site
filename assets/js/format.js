@@ -1,6 +1,11 @@
 const currencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency', currency: 'USD', maximumFractionDigits: 0
 });
+// Visitor-entered amounts are controls, not calculated statistics: retain their
+// meaningful decimal precision instead of applying the whole-dollar display rule.
+const enteredCurrencyFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency', currency: 'USD', maximumFractionDigits: 20
+});
 const countFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const oneDecimalFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
 const distanceFormatter = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -22,6 +27,7 @@ const campusLabels = new Map([
 ]);
 
 export const formatCurrency = value => currencyFormatter.format(value);
+export const formatEnteredCurrency = value => enteredCurrencyFormatter.format(value);
 export const formatCount = value => countFormatter.format(value);
 export const formatPercent = (value, digits = 1) => `${(digits === 2 ? percentTwoFormatter : percentOneFormatter).format(value)}%`;
 export const formatDays = value => `${oneDecimalFormatter.format(value)} days`;
