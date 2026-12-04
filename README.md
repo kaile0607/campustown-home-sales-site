@@ -1,39 +1,63 @@
-# College Town Home Sales Dashboard
+# College Town Home Sales
 
-## What this site is for
+An interactive housing market dashboard for 35,442 recorded home sales in 18 college towns near 11 university campuses. The site is a static HTML, CSS, and JavaScript project published with GitHub Pages.
 
-This website provides an interactive dashboard for exploring home sales across college towns in the United States. It allows users to compare median home prices across 18 cities near 11 university campuses.
+**Live website:** [kaile0607.github.io/campustown-home-sales-site](https://kaile0607.github.io/campustown-home-sales-site/)
 
-The dashboard displays the total number of home sales, median sale prices, and a bar chart comparing housing prices across cities. Users can also filter by city to explore individual housing markets.
+## What the site includes
 
-## Live site
+- An exploration dashboard with combined campus, city and state, year, bedroom, price, garage, and distance filters. Filters combine with AND logic and update summary statistics, the map, chart, and sortable city table.
+- A shareable URL for exploration and question settings, plus a comparison of two cities or campus areas.
+- Ten graded analysis questions. Q1–Q6 use their full, question-defined data scopes; Q7–Q10 have independent controls and update their answers and charts:
+  - Q1 compares valid-price city medians; Q2 compares each city’s all-row mean and median; Q3 ranks city means with all rows and valid prices.
+  - Q4 compares 2024–2025 median price changes by campus; Q5 compares campus days on market; Q6 compares campus property-tax burdens.
+  - Q7 explores city prices by exact bedroom count; Q8 explores days on market in a selected price interval; Q9 counts sales by month for a selected city and year; Q10 reports campus distance for selected budget and bedroom conditions.
+- Insights describing a documented price-quality issue and the project’s coding-agent workflow, followed by a Data and Methods section.
+- Responsive layouts and Leaflet map support. The page uses DM Sans and Manrope, both open-source fonts.
 
-https://kaile0607.github.io/campustown-home-sales-site/
+## Data and methods
 
-## Data notes
+The source is the College-town home sales dataset, version 1.0 (2026), collected in March 2026. City groups combine `city` and `state`; campus groups use `university`. Unless a question explicitly requires all rows, price statistics use the inclusive range $10,000–$5,000,000. Missing numerical values and dates are excluded from calculations that need them, not treated as zero. Days on market is `contract_date` minus `list_date`, using rows with both dates. Repeated addresses remain separate transactions; `listing_id` identifies a row.
 
-The website uses the College-town Home Sales Dataset, version 1.0 (2026), containing 35,442 home sales.
+See the website’s [Data and Methods section](https://kaile0607.github.io/campustown-home-sales-site/#data-methods-heading) and the [complete data description](docs/data_description_sheet.md) for scope details, missing-value rules, and known source limitations.
 
-Total home sales: Counts all completed transactions in the dataset.
+**Citation:** College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.
 
-Median sale price: The middle sale price among qualifying transactions.
+## Tools and libraries
 
-City comparisons: Median sale prices are calculated separately for each city.
+- Semantic HTML, custom CSS, and native JavaScript ES modules provide the static site with no build system or backend.
+- Charts use custom SVG and HTML renderers. Leaflet 1.9.4 displays the map with OpenStreetMap tiles; both are loaded from public CDNs.
+- DM Sans and Manrope are open-source fonts loaded from Google Fonts.
+- Python’s standard library provides independent dataset verification scripts. Node.js’s built-in test runner executes the automated calculation, rendering, and interaction tests.
+- GitHub Pages publishes the website from the repository root.
 
-Data filtering: Sales below $10,000 are excluded from price statistics to avoid implausible values. These transactions are still included in the total sales count.
+## Run locally
 
-## Tools we used
+The page fetches its CSV and JavaScript modules, so serve the repository root over HTTP rather than opening `index.html` directly:
 
-ChatGPT Codex: Used as an AI coding agent to develop the website and implement its features.
+```sh
+python3 -m http.server 8000
+```
 
-HTML, CSS, JavaScript: Used to build the website and its interactive dashboard.
+Then visit <http://localhost:8000>.
 
-GitHub: Used for version control and managing code changes.
+## Verify the project
 
-GitHub Pages: Used to publish and host the website.
+Run the automated JavaScript regression and rendering tests with Node.js:
 
-AI coding sessions are documented in AGENT_LOG.md.
+```sh
+npm test
+```
 
-## Citation
+The independent Python reference scripts can be run separately:
 
-College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.
+```sh
+python3 scripts/verify_q1_q6.py
+python3 scripts/verify_q7_q10.py
+python3 scripts/verify_exploration.py
+python3 scripts/verify_map_distance_garage.py
+python3 scripts/verify_comparison_table.py
+python3 scripts/verify_insights.py
+```
+
+The site has no build step or backend. GitHub Pages publishes the repository files directly from the root. Coding-agent sessions and verification notes are recorded in [AGENT_LOG.md](AGENT_LOG.md).
