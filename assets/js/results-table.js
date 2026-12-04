@@ -1,8 +1,6 @@
 import { cityKey } from './filters.js';
 import { daysOnMarket, median } from './stats.js';
-
-const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
-const whole=new Intl.NumberFormat('en-US');
+import { formatCurrency, formatCount, formatDays, formatMiles } from './format.js';
 const columns=[['city','City and state','text'],['campus','Campus area','text'],['count','Matching sales','number'],['medianPrice','Median sale price','number'],['medianDays','Median days on market','number'],['medianDistance','Median distance (miles)','number']];
 const safe=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
@@ -27,7 +25,7 @@ export function sortCityResults(rows,{by='city',direction='asc'}={}){
  });
 }
 
-const display=(row,key)=>key==='count'?whole.format(row.count):key==='medianPrice'?row.medianPrice===null?'Unavailable':money.format(row.medianPrice):key==='medianDays'?row.medianDays===null?'Unavailable':`${row.medianDays.toLocaleString('en-US')} days`:key==='medianDistance'?row.medianDistance===null?'Unavailable':`${row.medianDistance.toLocaleString('en-US',{maximumFractionDigits:2})} mi`:safe(row[key]??'Unavailable');
+const display=(row,key)=>key==='count'?formatCount(row.count):key==='medianPrice'?row.medianPrice===null?'Unavailable':formatCurrency(row.medianPrice):key==='medianDays'?row.medianDays===null?'Unavailable':formatDays(row.medianDays):key==='medianDistance'?row.medianDistance===null?'Unavailable':formatMiles(row.medianDistance):safe(row[key]??'Unavailable');
 const icon=(active,direction)=>active?`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${direction==='asc'?'m5 12 5-5 5 5':'m5 8 5 5 5-5'}"/></svg>`:`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5-5 5 5M5 12l5 5 5-5"/></svg>`;
 
 export function createSortableResultsTable(root,{sortBy='city',direction='asc',onSort=()=>{}}={}){
@@ -38,7 +36,7 @@ export function createSortableResultsTable(root,{sortBy='city',direction='asc',o
   if(!summaries.length){root.innerHTML='<p class="empty-state">No sales match these filters, so there are no city results to show.</p>';return summaries;}
   const ordered=sortCityResults(summaries,state);
   const headers=columns.map(([key,label])=>`<th scope="col" aria-sort="${state.by===key?state.direction==='asc'?'ascending':'descending':'none'}"><button type="button" data-sort="${key}" aria-label="Sort by ${label}${state.by===key?`, ${state.direction}ending`:''}"><span>${label}</span>${icon(state.by===key,state.direction)}</button></th>`).join('');
-  const body=ordered.map(row=>`<tr>${columns.map(([key,label])=>`<td data-label="${label}">${display(row,key)}${key==='medianDays'&&row.medianDays!==null?`<small>${whole.format(row.daysCount)} with both dates</small>`:''}${key==='medianDistance'&&row.medianDistance!==null?`<small>${whole.format(row.distanceCount)} reported distances</small>`:''}</td>`).join('')}</tr>`).join('');
+  const body=ordered.map(row=>`<tr>${columns.map(([key,label])=>`<td data-label="${label}">${display(row,key)}${key==='medianDays'&&row.medianDays!==null?`<small>${formatCount(row.daysCount)} with both dates</small>`:''}${key==='medianDistance'&&row.medianDistance!==null?`<small>${formatCount(row.distanceCount)} reported distances</small>`:''}</td>`).join('')}</tr>`).join('');
   root.innerHTML=`<div class="results-table-wrap"><table class="city-results-table"><caption>City-level results for the current exploration filters. Price statistics include valid prices only; medians with incomplete dates or distances show their usable sample counts.</caption><thead><tr>${headers}</tr></thead><tbody>${body}</tbody></table></div>`;
   return ordered;
  }

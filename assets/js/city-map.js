@@ -1,7 +1,6 @@
 import { validPriceRows, cityKey } from './filters.js';
 import { median } from './stats.js';
-
-const currency=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+import { formatCurrency, formatCount } from './format.js';
 const safe=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 export function cityMapSummaries(rows){
@@ -17,7 +16,7 @@ export function mountCityMap(L,element,rows,{selectedCity='all',onSelect=()=>{}}
  const markers=new Map();
  for(const item of cityMapSummaries(rows)){
   const marker=L.circleMarker([item.latitude,item.longitude],{radius:item.city===selectedCity?10:7,color:'#ffffff',weight:2,fillColor:item.city===selectedCity?'#176b55':'#72a98f',fillOpacity:.95}).addTo(map);
-  marker.bindPopup(`<strong>${safe(item.city)}</strong><br>${item.sales.toLocaleString('en-US')} recorded sales (all prices)<br>${item.validSales.toLocaleString('en-US')} sales in $10,000–$5,000,000 scope<br>Median valid-scope sale price: ${item.medianValidPrice===null?'No qualifying sales':currency.format(item.medianValidPrice)}<br>Campus area: ${safe(item.campus||'Not reported')}`);
+  marker.bindPopup(`<strong>${safe(item.city)}</strong><br>${formatCount(item.sales)} recorded sales (all prices)<br>${formatCount(item.validSales)} sales in $10,000–$5,000,000 scope<br>Median valid-scope sale price: ${item.medianValidPrice===null?'No qualifying sales':formatCurrency(item.medianValidPrice)}<br>Campus area: ${safe(item.campus||'Not reported')}`);
   marker.on('click',()=>onSelect(item.city));markers.set(item.city,{marker,item});
  }
  function select(city,openPopup=false){for(const[key,entry]of markers){const active=key===city;entry.marker.setStyle({radius:active?10:7,fillColor:active?'#176b55':'#72a98f'});if(active&&openPopup)entry.marker.openPopup();}if(city!=='all'&&markers.has(city)){const {item}=markers.get(city);map.panTo([item.latitude,item.longitude]);}}
