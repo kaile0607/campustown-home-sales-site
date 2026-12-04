@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { currentTheme, initTheme } from '../assets/js/theme.js';
 
 function browserFixture({ saved = null, systemDark = false } = {}) {
@@ -62,4 +63,14 @@ test('a saved theme wins over the system preference and can be changed persisten
   assert.equal(currentTheme(), 'dark');
   assert.equal(fixture.data.get('college-town-homes-theme'), 'dark');
   assert.equal(fixture.meta.content, '#101815');
+});
+
+test('dark map styling affects only the local OSM base tile pane', async () => {
+  const css = await readFile(new URL('../assets/css/styles.css', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(css, /\.city-map\[data-theme="dark"\] \.leaflet-tile-pane\s*\{[^}]*filter:/);
+  assert.doesNotMatch(css, /\.leaflet-(?:marker|popup|control)[^{]*\{[^}]*filter:/);
+  assert.match(html, /assets\/vendor\/leaflet\/leaflet\.css/);
+  assert.match(html, /assets\/vendor\/leaflet\/leaflet\.js/);
+  assert.doesNotMatch(html, /unpkg\.com\/leaflet/);
 });

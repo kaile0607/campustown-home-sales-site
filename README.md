@@ -13,7 +13,7 @@ An interactive housing market dashboard for 35,442 recorded home sales in 18 col
   - Q4 compares 2024–2025 median price changes by campus; Q5 compares campus days on market; Q6 compares campus property-tax burdens.
   - Q7 explores city prices by exact bedroom count; Q8 explores days on market in a selected price interval; Q9 counts sales by month for a selected city and year; Q10 reports campus distance for selected budget and bedroom conditions.
 - Insights describing a documented price-quality issue and the project’s coding-agent workflow, followed by a Data and Methods section.
-- Responsive layouts and Leaflet map support. The page uses DM Sans and Manrope, both open-source fonts.
+- Responsive layouts, light and dark themes, and a Leaflet map with a dark-mode treatment that leaves markers, popups, and map controls readable.
 
 ## Data and methods
 
@@ -26,8 +26,8 @@ See the website’s [Data and Methods section](https://kaile0607.github.io/campu
 ## Tools and libraries
 
 - Semantic HTML, custom CSS, and native JavaScript ES modules provide the static site with no build system or backend.
-- Charts use custom SVG and HTML renderers. Leaflet 1.9.4 displays the map with OpenStreetMap tiles; both are loaded from public CDNs.
-- DM Sans and Manrope are open-source fonts loaded from Google Fonts.
+- Charts use custom SVG and HTML renderers. Leaflet 1.9.4 is hosted in `assets/vendor/leaflet/` with its BSD 2-Clause license; map tiles are requested from the OpenStreetMap raster tile service with visible attribution.
+- Inter is an open-source font hosted locally in `assets/fonts/`.
 - Python’s standard library provides independent dataset verification scripts. Node.js’s built-in test runner executes the automated calculation, rendering, and interaction tests.
 - GitHub Pages publishes the website from the repository root.
 
