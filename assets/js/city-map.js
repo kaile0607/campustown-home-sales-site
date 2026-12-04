@@ -10,16 +10,31 @@ export function cityMapSummaries(rows){
  return [...byCity.values()].map(item=>({city:item.city,latitude:median(item.lat),longitude:median(item.lng),sales:item.sales,validSales:(prices.get(item.city)||[]).length,medianValidPrice:median(prices.get(item.city)||[]),campus:[...item.campuses].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]?.[0]||null})).filter(x=>Number.isFinite(x.latitude)&&Number.isFinite(x.longitude)).sort((a,b)=>a.city.localeCompare(b.city));
 }
 
-export function mountCityMap(L,element,rows,{selectedCity='all',onSelect=()=>{}}={}){
+export function mountCityMap(L,element,rows,{selectedCity='all',theme='light',onSelect=()=>{}}={}){
  const map=L.map(element,{scrollWheelZoom:false}).setView([39.5,-98.35],4);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+ const tileThemes={
+  light:{url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'},
+  dark:{url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',attribution:'&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}
+ };
+ const color=(name,fallback)=>typeof getComputedStyle==='function'?getComputedStyle(document.documentElement).getPropertyValue(name).trim()||fallback:fallback;
+ let tiles,activeCity=selectedCity;
+ function setTheme(nextTheme){
+  theme=nextTheme==='dark'?'dark':'light';
+  tiles?.remove?.();
+  const tile=tileThemes[theme];
+  tiles=L.tileLayer(tile.url,{maxZoom:19,attribution:tile.attribution}).addTo(map);
+  if(element.dataset)element.dataset.theme=theme;
+  for(const [city,{marker}] of markers){const active=city===activeCity;marker.setStyle({fillColor:active?color('--accent',theme==='dark'?'#78d4aa':'#176b55'):color('--accent-mid',theme==='dark'?'#65a986':'#72a98f'),color:color('--surface',theme==='dark'?'#18231e':'#ffffff')});}
+  return theme;
+ }
  const markers=new Map();
  for(const item of cityMapSummaries(rows)){
-  const marker=L.circleMarker([item.latitude,item.longitude],{radius:item.city===selectedCity?10:7,color:'#ffffff',weight:2,fillColor:item.city===selectedCity?'#176b55':'#72a98f',fillOpacity:.95}).addTo(map);
+  const active=item.city===selectedCity;
+  const marker=L.circleMarker([item.latitude,item.longitude],{radius:active?10:7,color:color('--surface',theme==='dark'?'#18231e':'#ffffff'),weight:2,fillColor:active?color('--accent',theme==='dark'?'#78d4aa':'#176b55'):color('--accent-mid',theme==='dark'?'#65a986':'#72a98f'),fillOpacity:.95}).addTo(map);
   marker.bindPopup(`<strong>${safe(item.city)}</strong><br>${formatCount(item.sales)} recorded sales (all prices)<br>${formatCount(item.validSales)} sales in $10,000–$5,000,000 scope<br>Median valid-scope sale price: ${item.medianValidPrice===null?'No qualifying sales':formatCurrency(item.medianValidPrice)}<br>Campus area: ${safe(item.campus||'Not reported')}`);
   marker.on('click',()=>onSelect(item.city));markers.set(item.city,{marker,item});
  }
- function select(city,openPopup=false){for(const[key,entry]of markers){const active=key===city;entry.marker.setStyle({radius:active?10:7,fillColor:active?'#176b55':'#72a98f'});if(active&&openPopup)entry.marker.openPopup();}if(city!=='all'&&markers.has(city)){const {item}=markers.get(city);map.panTo([item.latitude,item.longitude]);}}
+ function select(city,openPopup=false){activeCity=city;for(const[key,entry]of markers){const active=key===city;entry.marker.setStyle({radius:active?10:7,fillColor:active?color('--accent',theme==='dark'?'#78d4aa':'#176b55'):color('--accent-mid',theme==='dark'?'#65a986':'#72a98f'),color:color('--surface',theme==='dark'?'#18231e':'#ffffff')});if(active&&openPopup)entry.marker.openPopup();}if(city!=='all'&&markers.has(city)){const {item}=markers.get(city);map.panTo([item.latitude,item.longitude]);}}
  const points=[...markers.values()].map(({item})=>[item.latitude,item.longitude]);if(points.length)map.fitBounds(points,{padding:[22,22],maxZoom:6});
- select(selectedCity,false);return {map,markers,select};
+ select(selectedCity,false);setTheme(theme);return {map,markers,select,setTheme};
 }
