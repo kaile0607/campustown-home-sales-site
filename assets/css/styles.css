@@ -147,6 +147,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.dual-range input[
 .footer{border-top:1px solid var(--line);color:var(--text-muted)}
 .footer a{color:var(--accent-strong)}
 .leaflet-container{background:var(--map-bg)}
+.city-map[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.78) contrast(.9) saturate(.72)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-bar a,.leaflet-bar a:hover{background:var(--surface);color:var(--text-primary)}
 .leaflet-bar,.leaflet-bar a{border-color:var(--line)!important}
 .leaflet-control-attribution,.leaflet-control-scale-line{background:var(--surface)!important;color:var(--text-muted)!important}
